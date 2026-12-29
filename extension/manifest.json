@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Idea Hub Chrome",
+  "version": "0.0.20",
+  "description": "Markdownワークハブのベータ版",
+  "permissions": [
+    "storage",
+    "identity"
+  ],
+  "action": {
+    "default_title": "Idea Hub"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "index.html",
+  "host_permissions": [
+    "https://www.googleapis.com/*"
+  ]
+}

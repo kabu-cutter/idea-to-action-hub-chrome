@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {toggleTaskAt} from '../extension/task-toggle.mjs';
+test('same cursor toggles twice, preserving other lines and marker in title',()=>{let s='# TASKS\n- [ ] one [ ] text\n- [x] two';const i=s.indexOf('one');let a=toggleTaskAt(s,i);assert.equal(a.text,'# TASKS\n- [x] one [ ] text\n- [x] two');assert.equal(a.done,true);assert.equal(a.cursor,i);assert.equal(toggleTaskAt(a.text,a.cursor).text,s)});
+test('uppercase checked, indented bullet, CRLF, metadata preserved',()=>{let s='* [ ] one\r\n  - [X] two <!-- metadata -->\r\n';assert.equal(toggleTaskAt(s,s.indexOf('two')).text,'* [ ] one\r\n  - [ ] two <!-- metadata -->\r\n')});
+test('heading is not toggled and no content changes',()=>assert.throws(()=>toggleTaskAt('# Head\n- [ ] real',0),/TODO行/));
+test('first and last task cursor positions',()=>{assert.equal(toggleTaskAt('- [ ] first',0).text,'- [x] first');const s='- [ ] first\n- [ ] last';assert.equal(toggleTaskAt(s,s.length).text,'- [ ] first\n- [x] last')});

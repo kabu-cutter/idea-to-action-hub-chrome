@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {visibleLog} from '../extension/log-view.mjs';
+test('only recognized completion markers are hidden; raw text unchanged',()=>{const marker='<!-- idea-hub-completed:12345678-1234-1234-1234-123456789abc -->';const raw='# LOG\n- 14:00 完了：test '+marker+'\n- HTML <tag>\n<!-- 自分のコメント -->\n';assert.equal(visibleLog(raw),'# LOG\n- 14:00 完了：test\n- HTML <tag>\n<!-- 自分のコメント -->\n');assert.ok(raw.includes(marker));assert.equal(visibleLog('text '+marker+' 後ろの文'),'text '+marker+' 後ろの文')});

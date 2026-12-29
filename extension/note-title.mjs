@@ -1,0 +1,7 @@
+import core from './core/markdown.mjs';
+import {validPath} from './store.mjs';
+const forbidden=/[<>:"/\\|?*\x00-\x1f\x7f]/;
+const reserved=/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
+export function noteTitleAt(text,cursor){if(typeof text!=='string')return 'メモ';const pos=Math.max(0,Math.min(cursor,text.length));const start=pos===0?0:text.lastIndexOf('\n',pos-1)+1;let end=text.indexOf('\n',start);if(end<0)end=text.length;const line=text.slice(start,end),task=core.parseTask(line);let title=(task?.body??line.replace(/^\s*(?:#{1,6}\s+|[-*]\s+(?:\[[ xX]\]\s*)?)/,'')).replace(/<!--.*?-->/g,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/[<>:"/\\|?*\x00-\x1f\x7f]/g,' ').replace(/\s+/g,' ').trim();title=Array.from(title).slice(0,40).join('').replace(/[ .]+$/,'').trim();if(!title||reserved.test(title)||title==='.'||title==='..')title='メモ';return title}
+export function notePath(input){let name=String(input??'').trim();if(!name)throw Error('メモ名を入力してください');if(forbidden.test(name)||reserved.test(name)||name==='.'||name==='..'||/[ .]$/.test(name))throw Error('ファイル名に使えない文字があります');if(!/\.(txt|md)$/i.test(name))name+='.txt';if(!name.replace(/\.(txt|md)$/i,'').trim()||new TextEncoder().encode(name).length>240||!validPath('notes/'+name))throw Error('メモ名が無効または長すぎます');return 'notes/'+name}
+export function suggestNoteTitle(base,paths){const names=new Set(paths.map(p=>p.toLowerCase()));let candidate=base,n=2;while(names.has(notePath(candidate).toLowerCase()))candidate=base+' ('+n+++')';return candidate}

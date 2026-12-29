@@ -1,0 +1,7 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {continuationEdit,shouldContinue} from '../extension/task-enter.mjs';
+const apply=(s,c)=>c?s.slice(0,c.start)+c.replacement+s.slice(c.end):s;
+test('line end enters unchecked next row, preserving other lines',()=>{const s='- [x] 終了\n- [ ] next';const i=s.indexOf('\n');assert.equal(apply(s,continuationEdit(s,i)),'- [x] 終了\n- [ ] \n- [ ] next')});
+test('empty row exits todo mode, indented task maintains bullet',()=>{const s='  * [ ] テスト';assert.equal(apply(s,continuationEdit(s,s.length)),s+'\n  * [ ] ');assert.equal(apply('  * [ ] ',continuationEdit('  * [ ] ',8)),'  ')});
+test('normal text, midline, selection and code block keep native Enter',()=>{for(const s of ['見出し','```md\n- [ ] code'])assert.equal(continuationEdit(s,s.length),null);assert.equal(continuationEdit('- [ ] task',6),null);assert.equal(continuationEdit('- [ ] task',7,10),null)});
+test('shift enter and IME confirmation do not trigger continuation',()=>{assert.equal(shouldContinue({key:'Enter'}),true);for(const x of [{key:'Enter',shiftKey:true},{key:'Enter',isComposing:true},{key:'Enter',keyCode:229},{key:'Enter',ctrlKey:true},{key:'A'}])assert.equal(shouldContinue(x),false);assert.equal(shouldContinue({key:'Enter'},true),false)});
+test('CRLF preserved and completed uppercase row continues unchecked',()=>{const s='- [X] done\r\nnext';assert.equal(apply(s,continuationEdit(s,s.indexOf('\r'))),'- [X] done\r\n- [ ] \r\nnext')});

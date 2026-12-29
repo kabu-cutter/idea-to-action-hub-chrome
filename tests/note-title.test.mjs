@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {noteTitleAt,notePath,suggestNoteTitle} from '../extension/note-title.mjs';
+test('cursor line titles omit check marker, metadata and forbidden chars',()=>{const s='# TASKS\n- [ ] 春/夏の計画:確認 <!-- metadata -->\n- [x] other';assert.equal(noteTitleAt(s,s.indexOf('計画')),'春 夏の計画 確認');assert.equal(notePath(noteTitleAt(s,s.indexOf('計画'))),'notes/春 夏の計画 確認.txt')});
+test('long titles use 40 Unicode characters without splitting emoji',()=>{const s='- [ ] '+'🌱'.repeat(60);const name=noteTitleAt(s,5);assert.equal(Array.from(name).length,40);assert.equal(notePath(name),'notes/'+name+'.txt')});
+test('default txt and typed md/txt extensions, reject unsafe names',()=>{assert.equal(notePath('日記'),'notes/日記.txt');assert.equal(notePath('日記.md'),'notes/日記.md');assert.equal(notePath('日記.TXT'),'notes/日記.TXT');for(const n of ['../a','a/b','a\\b','CON','a?','.txt',''])assert.throws(()=>notePath(n))});
+test('empty title falls back, duplicate candidate is non-destructive',()=>{assert.equal(noteTitleAt('- [ ] ',3),'メモ');assert.equal(suggestNoteTitle('日記',['notes/日記.txt','notes/日記 (2).txt']),'日記 (3)')});
