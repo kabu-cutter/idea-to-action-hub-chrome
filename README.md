@@ -41,6 +41,14 @@ Chromeの「ローカルフォルダを開く」をクリックし、専用フ�
 - [Chrome Identity API](https://developer.chrome.com/docs/extensions/reference/api/identity)
 - [Drive API OAuth scopes](https://developers.google.com/workspace/drive/api/guides/api-specific-auth)
 
+### AIに設定を手伝ってもらう
+
+以下の依頼文を、お使いのAIにコピーして渡せます。
+
+> Idea Hub Chromeを私のGoogleドライブにつなげたいです。このREADMEに沿って、私のGoogleアカウントでDrive APIとOAuthを設定する手順を手伝ってください。権限はdrive.fileだけ。ログインや承認は私が行います。課金や公開はしないでください。
+
+パスワード・認証コード・トークンはAIに送らず、Google公式画面でご自身で入力してください。
+
 ## データと安全性
 
 Driveは `drive.file` スコープを利用し、本人所有・非共有の専用フォルダに限定します。メールアドレスは照合用ハッシュとして端末に保存され、ファイル内容はGoogle Driveとの通信以外の外部サービスへ送信しません。オフライン作業コピーはIndexedDBに保存されます。同期時は既存の変更を検査しますが、複数ファイルの更新は完全な原子性を保証しません。重要なファイルは別途バックアップし、未同期の編集がある場合は拡張の削除や初期化をしないでください。
