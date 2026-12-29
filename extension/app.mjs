@@ -1,4 +1,5 @@
 import {jumpToHeading} from './heading-jump.mjs';
+import {prepareLocalFolder,LocalFolderJournal} from './local-workspace.mjs';
 import {DriveStore,accountFingerprint} from './drive.mjs';
 import {OfflineRepository,OfflineStore,prepare as prepareOffline,sync as syncOffline,pendingPaths} from './offline.mjs';
 import core from './core/markdown.mjs';
@@ -29,7 +30,7 @@ ed.addEventListener('input',()=>{controls();outline();renderRelated()});for(cons
 $('save').onclick=()=>run(save);
 $('reload').onclick=()=>run(async()=>{if((changed()||goalErrors.size)&&!confirm('未保存の編集を破棄して読み込みますか？'))return;await open(current,detailBack)});
 $('demo').onclick=()=>run(async()=>{assertClean();store=new DemoStore(chrome.storage.local,seed);$('mode').textContent='サンプル領域（ブラウザ内）';await open('TASKS.md')});
-$('folder').onclick=()=>run(async()=>{assertClean();const h=await showDirectoryPicker({mode:'readwrite',id:'idea-hub-test'});if(h.name!=='sample-hub')throw Error('この試作では sample-hub フォルダのみ選択できます。');const s=new FolderStore(h);if(!(await s.list()).includes('TASKS.md'))throw Error('TASKS.md がありません');store=s;$('mode').textContent='テストフォルダ：'+h.name;await open('TASKS.md')});
+$('folder').onclick=()=>run(async()=>{assertClean();if(typeof showDirectoryPicker!=='function')throw Error('フォルダ選択に対応したChromeで開いてください');let h;try{h=await showDirectoryPicker({mode:'readwrite',id:'idea-hub-local'})}catch(e){if(e.name==='AbortError')return;throw e}const s=new FolderStore(h);if(!await prepareLocalFolder(s,missing=>confirm('選択したフォルダに不足しているファイルを新規作成しますか？\n'+missing.join('、')+'\n既存ファイルは変更しません。')))return;store=s;$('mode').textContent='ローカルフォルダ：'+h.name;await open('TASKS.md')});
 async function createNote(){assertClean();const origin=collectionKind?collectionOrigin:{path:current,text:ed.value,cursor:ed.selectionStart};const base=origin&&isText(origin.path)?noteTitleAt(origin.text,origin.cursor):'メモ';const paths=await store.list();const suggestion=suggestNoteTitle(base,paths);const name=prompt('メモ名（拡張子なしで .txt）',suggestion);if(name===null||!name.trim())return;const path=notePath(name);if(paths.some(p=>p.toLowerCase()===path.toLowerCase()))throw Error('同じ名前のメモがあります。別の名前を指定してください');const back=currentListReturn()??(current==='TASKS.md'?{kind:'task',store,text:ed.value,cursor:ed.selectionStart}:null);await store.write(path,'',null);await open(path,back);status('メモを作成しました')}
 $('newnote').onclick=()=>run(createNote);
 $('noteFromLine').onclick=()=>run(createNote);
@@ -78,7 +79,7 @@ $('goalDate').onchange=()=>run(()=>{try{changeGoalDate($('goalDate').value)}catc
 $('goalEdit').onclick=()=>run(()=>{goalInputGuard();goalMode=goalMode==='form'?'view':'form';renderGoals();controls()});
 $('goalRaw').onclick=()=>run(()=>{goalInputGuard();goalMode=goalMode==='raw'?'view':'raw';renderGoals();controls();if(goalMode==='raw')ed.focus()});
 
-async function workspaceJournal(source){let key;if(source instanceof DriveStore){if(!source.root)return null;key='drive:'+source.root.id+':'+source.expected}else if(source instanceof OfflineStore){const s=await source.state();key='offline:'+s.rootId+':'+s.account}else if(source instanceof DemoStore)key='sample';else return null;return new Journal(chrome.storage.local,key)}
+async function workspaceJournal(source){if(source instanceof FolderStore)return new LocalFolderJournal(source.root);let key;if(source instanceof DriveStore){if(!source.root)return null;key='drive:'+source.root.id+':'+source.expected}else if(source instanceof OfflineStore){const s=await source.state();key='offline:'+s.rootId+':'+s.account}else if(source instanceof DemoStore)key='sample';else return null;return new Journal(chrome.storage.local,key)}
 async function refreshLogStatus(){try{const j=await workspaceJournal(store);$('retryLog').hidden=!(j&&await j.get())}catch{$('retryLog').hidden=true}}
 $('retryLog').onclick=()=>run(async()=>{assertClean();const j=await workspaceJournal(store);if(!j)return;const count=await withJournalLock(j,()=>flushCompletion(store,j));if(current==='LOG.md')await open(current,detailBack);saveState=store instanceof OfflineStore?'端末に保存済み':'保存済み';status('ログの再確認完了：'+count+'件');await refreshLogStatus()});
 
