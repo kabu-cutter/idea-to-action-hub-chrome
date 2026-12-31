@@ -4,7 +4,7 @@ import fs from 'node:fs';
 
 test('public package contains no personal OAuth client or fixed key',()=>{
  const manifest=JSON.parse(fs.readFileSync(new URL('../extension/manifest.json',import.meta.url),'utf8'));
- assert.equal(manifest.version,'0.0.28');
+ assert.equal(manifest.version,'0.0.29');
  assert.equal(manifest.oauth2,undefined);
  assert.equal(manifest.key,undefined);
  assert.deepEqual(manifest.permissions,['storage','identity']);
@@ -21,7 +21,7 @@ test('unconfigured OAuth never requests a token or stores an account fingerprint
  let tokenCalls=0;
  globalThis.document={getElementById:by,createElement:()=>new E(),createDocumentFragment:()=>Object.assign(new E(),{fragment:true}),addEventListener(){}};
  globalThis.window={addEventListener(){}};
- globalThis.chrome={runtime:{getManifest:()=>({version:'0.0.28'})},identity:{getAuthToken(){tokenCalls++;throw Error('must not request token')}},storage:{local:{async get(k){return {[k]:structuredClone(state[k])}},async set(o){Object.assign(state,structuredClone(o))}}}};
+ globalThis.chrome={runtime:{getManifest:()=>({version:'0.0.29'})},identity:{getAuthToken(){tokenCalls++;throw Error('must not request token')}},storage:{local:{async get(k){return {[k]:structuredClone(state[k])}},async set(o){Object.assign(state,structuredClone(o))}}}};
  by('collectionPane').hidden=true;
  await import('../extension/app.mjs');await new Promise(r=>setTimeout(r,30));
  by('driveExpected').value='person@example.com';await by('driveConnect').onclick();

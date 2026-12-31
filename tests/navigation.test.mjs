@@ -10,7 +10,7 @@ test('mock browser UI returns from note or image to list and related note to sel
   by('collectionPane').hidden=true;by('detailBack').hidden=true;
   await import('../extension/app.mjs');await new Promise(r=>setTimeout(r,30));
   assert.equal(by('filename').textContent,'TASKS.md');by('editor').setSelectionRange(6,6);
-  assert.equal(by('appVersion').textContent,'0.0.28');
+  assert.equal(by('appVersion').textContent,'0.0.29');
   // Keyboard movement, mode toggle, and IME protection in compact view.
   const key=(k,extra={})=>({key:k,defaultPrevented:false,preventDefault(){this.defaultPrevented=true},...extra});
   const panel=by('taskPreview');let event=key('ArrowDown');panel.on_keydown(event);assert.ok(event.defaultPrevented);assert.equal(by('editor').selectionStart,tasks.indexOf('  関連メモ'));event=key('ArrowUp');panel.on_keydown(event);assert.equal(by('editor').selectionStart,0);
