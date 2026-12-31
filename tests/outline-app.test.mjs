@@ -8,7 +8,7 @@ test('app delegates date and category jumps, updates outline after edit, leaves 
  let pageScrolled=0;globalThis.window={addEventListener(){},scrollTo(o){assert.equal(o.top,0);pageScrolled++}};
  globalThis.chrome={storage:{local:{async get(k){return {[k]:structuredClone(state[k])}},async set(o){Object.assign(state,structuredClone(o))}}}};
  by('collectionPane').hidden=true;by('detailBack').hidden=true;
- await import('../extension/app.mjs');await new Promise(r=>setTimeout(r,40));
+ await import('../extension/app.mjs');await new Promise(r=>setTimeout(r,40));assert.equal(pageScrolled,1);pageScrolled=0;
  const root=by('outline'),ed=by('editor');assert.equal(root.children.length,4);let group=root.children[1];group.children[0].onclick();assert.equal(group.children[1].hidden,false);group.children[1].children[1].onclick();assert.equal(ed.selectionStart,text.indexOf('## 2026-12-29'));assert.equal(pageScrolled,1);
  root.children[2].onclick();assert.equal(ed.selectionStart,text.indexOf('### 仕事'));assert.equal(pageScrolled,2);assert.equal(ed.value,text);assert.equal(state.ideaHubChromeTestFiles['TASKS.md'],text);
  ed.value+='\n## 2026-12-31 (木) 今日の作業';ed.on_input();group=root.children[1];assert.equal(group.children[0].textContent,'📅 日付一覧（3）');group.children[0].onclick();assert.match(group.children[1].children[0].textContent,/^2026-12-31/);assert.equal(state.ideaHubChromeTestFiles['TASKS.md'],text);
