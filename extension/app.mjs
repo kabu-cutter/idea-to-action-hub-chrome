@@ -1,3 +1,4 @@
+import {setupManager} from './manager-ui.mjs';
 import {renderOutline,outlineEntries} from './outline.mjs';
 import {jumpToHeading} from './heading-jump.mjs';
 import {prepareLocalFolder,LocalFolderJournal} from './local-workspace.mjs';
@@ -14,7 +15,7 @@ import {visibleLog} from './log-view.mjs';
 import template from './core/todayTemplate.mjs';
 import {DemoStore,FolderStore,isText,isImage,validPath} from './store.mjs';
 const $=id=>document.getElementById(id), ed=$('editor');
-$('appVersion').textContent=chrome.runtime?.getManifest?.().version??'0.0.29';
+$('appVersion').textContent=chrome.runtime?.getManifest?.().version??'0.0.30';
 const seed={'TASKS.md':'# TASKS\n\n','LOG.md':'# LOG\n\n','GOALS.md':'# GOALS\n\n- アイデアを育てる（サンプル）\n','notes/はじめに.txt':'これはテストデータです。\n自由に編集できます。\n','img/sample.png':'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/9ioAAAAASUVORK5CYII='};
 const offlineRepo=new OfflineRepository();let store=new DemoStore(chrome.storage.local,seed), current='TASKS.md',original=null,busy=false,saving=false,saveState='';
 const status=m=>{ $('status').textContent=m;if(!$('collectionPane').hidden)$('collectionStatus').textContent=m;};let collectionKind=null,collectionEpoch=0,detailBack=null,collectionOrigin=null,pickerContext=null;let taskMode='view',taskRows=[],categoryContext=null;let goalMode='view',goalDate=localDate(),goalErrors=new Set(),goalInputs=[],logRawMode=false;
@@ -86,6 +87,7 @@ $('notesList').onclick=()=>run(()=>showCollection('notes'));
 $('imagesList').onclick=()=>run(()=>showCollection('img'));
 $('collectionBack').onclick=()=>run(returnFromCollection);
 async function searchNotes(){if(collectionKind!=='notes')return;const q=$('search').value.trim().toLowerCase(),matches=[];for(const p of collectionPaths(await store.list(),'notes')){if(!q||p.toLowerCase().includes(q)||((await store.read(p))??'').toLowerCase().includes(q))matches.push(p)}await drawCollection(matches)}
+setupManager({$,getStore:()=>store,getKind:()=>collectionKind,getOrigin:()=>collectionOrigin,assertClean,run,rightTop,relatedIcon,refresh:()=>showCollection(collectionKind,{store,origin:collectionOrigin,query:$('search').value}),prepare:async()=>{if(store instanceof DriveStore){const s=await offlineRepo.load();if(pendingPaths(s).length)throw Error('未同期の編集があります。先に同期してください。')}},after:async()=>{if(store instanceof DriveStore){const s=await offlineRepo.load();if(s&&s.account===store.expected&&s.rootId===store.root.id)try{await prepareOffline(offlineRepo,store);await refreshOfflineStatus()}catch{return '\nオフライン作業コピーは外出前に更新してください。'}}return ''}});
 $('searchNotes').onclick=()=>run(searchNotes);$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run(searchNotes)}});
 
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();return $('save').onclick()}if(e.key!=='Enter'||!e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.isComposing||e.keyCode===229||busy||current!=='GOALS.md'||collectionKind||goalMode==='raw')return;const target=e.target;const interactive=target?.closest?.('input,textarea,select,[contenteditable="true"]');if((interactive||target?.isContentEditable)&&!goalInputs.includes(target))return;e.preventDefault();return $('goalEdit').onclick()});
